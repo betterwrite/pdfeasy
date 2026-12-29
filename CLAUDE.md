@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-PDFEasy is a client/server-side PDF generator built on top of [PDFKit](https://pdfkit.org/). It is a **single package** (`pdfeasy`) managed with **pnpm** — no workspaces, one `package.json` and one lockfile at the root.
+PDFEasy is a client/server-side PDF generator built on top of [PDFKit](https://pdfkit.org/). It is a **single package** (`pdfeasy`) managed with **pnpm** — no workspaces, one `package.json` and one lockfile at the root. `pnpm-workspace.yaml` only holds pnpm settings (pnpm 11+ reads them nowhere else).
 
 ### Entry points
 

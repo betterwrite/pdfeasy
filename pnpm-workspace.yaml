@@ -1,0 +1,14 @@
+# Settings only: pnpm no longer reads them from package.json or .npmrc.
+# There are no workspaces, so there is no `packages` field.
+
+# A single copy of pdfkit. Keep in sync with `dependencies` in package.json.
+overrides:
+  'pdfkit-table>pdfkit': 0.21.0
+
+# Nuxt modules import packages they do not declare.
+shamefullyHoist: true
+
+# Install scripts are blocked unless allowed here. esbuild works without its
+# own: the binary comes from an optional dependency.
+allowBuilds:
+  esbuild: false
