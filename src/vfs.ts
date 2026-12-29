@@ -1,13 +1,14 @@
 import { getBase64ByURL } from './http'
 import { PDFEasy } from './runner'
 import path from 'path'
+import { readFileSync } from 'fs'
 import { regex } from './utils'
 import { resolveFontName } from './resolvers'
 import { FontKey } from './types'
 
 export const setExternalFonts = async (instance: PDFEasy) => {
   const fontTarget = (str: string) =>
-    path.resolve(instance.runOptions?.cwd + `/${str}`)
+    path.resolve(instance.runOptions?.cwd || '', str)
 
   if (instance.options?.advanced?.fontsPurge) {
     const allContentFonts: string[] = []
@@ -40,12 +41,14 @@ export const setExternalFonts = async (instance: PDFEasy) => {
     for (const key of keys) {
       const item = font[key]
 
-      const url = await getBase64ByURL(
-        isLocalServer(item) ? fontTarget(item) : item,
-        'arraybuffer'
-      )
+      const source = isLocalServer(item)
+        ? readFileSync(fontTarget(item))
+        : await getBase64ByURL(item, 'arraybuffer')
 
-      await instance.pdfkit?.registerFont(resolveFontName(font.name, key), url)
+      await instance.pdfkit?.registerFont(
+        resolveFontName(font.name, key),
+        source
+      )
     }
   }
 }

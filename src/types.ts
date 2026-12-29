@@ -258,6 +258,7 @@ export interface ContentTable {
 export interface ContentQRCode {
   x?: number
   y?: number
+  /** @default { width: 100 } */
   size?: {
     width?: number
     height?: number

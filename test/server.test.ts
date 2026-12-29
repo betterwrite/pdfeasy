@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { PDFEasy } from '../src/index'
 
@@ -41,7 +41,9 @@ describe('Server', () => {
 
     await pdf.run({ type: 'server', cwd, serverPath: '/' })
 
-    const content = await readFile(join(cwd, 'plugins.pdf'), 'latin1')
+    const file = await readFile(join(cwd, 'plugins.pdf'), 'latin1')
+    // The random file ID is also written as `<hex>`.
+    const content = file.replace(/\/ID \[.*?\]/s, '')
     const hex = Buffer.from('P').toString('hex')
 
     expect(page).toHaveBeenCalledTimes(2)
@@ -57,5 +59,54 @@ describe('Server', () => {
     return expect(
       pdf.run({ type: 'server', cwd, serverPath: '/missing' })
     ).rejects.toThrow('ENOENT')
+  })
+
+  describe('Local fonts', () => {
+    const publicDir = resolve('demo/public')
+
+    const runWithFont = async (name: string, normal: string) => {
+      const pdf = new PDFEasy()
+
+      pdf.new({ exports: { name } })
+      pdf.addFonts([
+        {
+          name: 'Roboto',
+          normal,
+          bold: normal,
+          italic: normal,
+          bolditalic: normal,
+        },
+      ])
+      pdf.add([{ raw: 'XPTO', text: { font: 'Roboto' } }])
+
+      // Fonts and output share `cwd`, so point the output back to the temp dir.
+      await pdf.run({
+        type: 'server',
+        cwd: publicDir,
+        serverPath: `/${relative(publicDir, cwd)}`,
+      })
+
+      return readFile(join(cwd, `${name}.pdf`), 'latin1')
+    }
+
+    it('should load a path relative to cwd', async () => {
+      expect(
+        await runWithFont('relative', 'fonts/Roboto-Regular.ttf')
+      ).toContain('Roboto-Regular')
+    })
+
+    it('should load an absolute path', async () => {
+      expect(
+        await runWithFont(
+          'absolute',
+          join(publicDir, 'fonts/Roboto-Regular.ttf')
+        )
+      ).toContain('Roboto-Regular')
+    })
+
+    it('should reject when the font does not exist', () =>
+      expect(runWithFont('missing', 'fonts/Missing.ttf')).rejects.toThrow(
+        'ENOENT'
+      ))
   })
 })

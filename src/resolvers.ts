@@ -17,6 +17,9 @@ import QRCode from 'qrcode'
 import { HEXToCMYK } from './schemas'
 import { getRequestImageRaw } from './http'
 
+/** Side of a QR code without an explicit `size`, in PDF points. */
+const QRCODE_SIZE = 100
+
 export const resolveRunnerOptions = (
   options: Partial<RunOptions>
 ): RunOptions => {
@@ -172,14 +175,20 @@ export const resolveContent = async (
       ? await resolveSvgToPNG(target)
       : await getRequestImageRaw(target)
 
+    const y = style?.y || position.y
+
     app.image(
       raw,
       style?.x || position.x || undefined,
-      style?.y || position.y || undefined,
+      // PDFKit only moves the cursor below the image when `y` is omitted.
+      y === app.y ? undefined : y,
       !style?.size
         ? {
-            width:
-              app.page.width - app.page.margins.left - app.page.margins.right,
+            width: content.qrcode
+              ? QRCODE_SIZE
+              : app.page.width -
+                app.page.margins.left -
+                app.page.margins.right,
           }
         : {
             width: style.size?.width || undefined,
@@ -366,7 +375,12 @@ export const resolveContent = async (
     if (!content.raw) return
 
     try {
-      const qrcode = await QRCode.toDataURL(content.raw)
+      const qrcode = await QRCode.toDataURL(
+        content.raw,
+        // `size.scale` is relative to the bitmap, so only enlarge it (for
+        // sharpness) when the default size applies.
+        content.qrcode?.size ? {} : { scale: 12 }
+      )
 
       await addImage(qrcode)
     } catch (err) {
@@ -396,6 +410,7 @@ export const resolveContent = async (
     !content.table &&
     !content.form &&
     !content.checkbox &&
+    !content.list &&
     !content.position &&
     !content.qrcode &&
     content.raw
@@ -406,7 +421,8 @@ export const resolveContent = async (
   }
 
   if (content.stack) await addStack()
-  if (content.text) await addText()
+  // In a list item, `text` only styles it: addList() draws the content.
+  if (content.text && !content.list) await addText()
   if (content.image || content.svg) await addImage()
   if (content.lineBreak) await addLineBreak()
   if (content.pageBreak) await addPageBreak()

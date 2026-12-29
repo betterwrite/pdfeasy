@@ -128,7 +128,8 @@ pdfeasy.add([
   { lineBreak: {} }, // line break
   { raw: 'A checkbox!', checkbox: {} }, // checkbox
   { raw: 'A list!', list: { style: 'circle' } }, // list
-  { raw: 'https://link', qrcode: {} }, // use qrcode.js lib
+  { raw: 'https://link', qrcode: {} }, // use qrcode.js lib (100pt wide by default)
+  { raw: 'https://link', qrcode: { size: { width: 200 } } }, // custom size
   { table: { // table. Check pdfkit-table package for more explanations
     body: {
       title: "Title",
@@ -239,7 +240,7 @@ pdfeasy.addFonts([
 ])
 ```
 
-> **Attention!** Server-Side version not support relative/absolute font paths at this time.
+> On the server, relative paths are resolved from the `cwd` option of `run()` (default: `process.cwd()`). Absolute paths also work.
 
 ## Resources
 

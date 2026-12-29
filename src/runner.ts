@@ -338,7 +338,13 @@ export class PDFEasy {
       if (this.contents.length === 0)
         rej('Are you sure you added the contents before using this command?')
 
-      if (this.fonts.length !== 0) await setExternalFonts(this)
+      try {
+        if (this.fonts.length !== 0) await setExternalFonts(this)
+      } catch (err) {
+        rej(err)
+
+        return
+      }
 
       onPageAdded(this, () => {
         this.globals.__NEW_PAGE__ = true
