@@ -375,8 +375,10 @@ export class PDFEasy {
 
             this.pdfkit?.end()
           })
-          .catch(() => {
-            rej('Pipeline error.')
+          .catch((err) => {
+            file.destroy()
+
+            rej(err)
           })
 
         return
@@ -386,14 +388,14 @@ export class PDFEasy {
         const stream = this.pdfkit.pipe(blobStream())
 
         this.pipeline()
-          .then(() => {
-            pageHandler(this).then(() => {
-              this.options?.plugins?.forEach(
-                ({ onAfter }) => onAfter && onAfter()
-              )
+          .then(async () => {
+            await pageHandler(this)
 
-              this.pdfkit?.end()
-            })
+            this.options?.plugins?.forEach(
+              ({ onAfter }) => onAfter && onAfter()
+            )
+
+            this.pdfkit?.end()
           })
           .catch((err) => {
             rej(err)

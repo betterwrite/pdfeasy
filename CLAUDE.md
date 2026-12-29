@@ -100,4 +100,6 @@ Tests live in `test/`. The test environment is `happy-dom` (configured in `vites
 
 `test/setup.ts` loads pdfkit before the `document` global exists; its CJS build otherwise mistakes the test process for a browser.
 
+Coverage must stay above 90% (`thresholds` in `vitest.config.mts`). `test/helpers.ts` renders contents in server mode and parses what was drawn. `pdfeasy` and `#app` are aliased to the source there.
+
 Coverage is collected from `src/` only, excluding `dist/`, `examples/`, and `scripts/`.

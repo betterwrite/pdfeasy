@@ -32,7 +32,7 @@ export const generate = (instance: PDFEasy): PluginGenerate => {
   const Text = (
     text: string,
     style: ContentText,
-    options: PluginPageTextOptions
+    options: PluginPageTextOptions,
   ): void => {
     let _anchorTextWidth: number
     let _anchorTextHeight: number
@@ -84,14 +84,14 @@ export const generate = (instance: PDFEasy): PluginGenerate => {
           lineGap: style.lineHeight || defaults.text.lineHeight,
           destination: style.destination || defaults.text.destination,
           goTo: style.go || defaults.text.go,
-        }
+        },
       )
   }
 
   const Image = async (
     str: string,
     style: ContentImage,
-    _: PluginPageImageOptions
+    _: PluginPageImageOptions,
   ): Promise<void> => {
     if (!str) return
 
@@ -105,9 +105,10 @@ export const generate = (instance: PDFEasy): PluginGenerate => {
         ? {
             width: style.size?.width || kit.page.width,
             height: style.size?.height || undefined,
-            scale: style.size?.scale || 1,
+            // Any scale makes PDFKit ignore a width and height given together.
+            scale: style.size?.scale || undefined,
           }
-        : { width: kit.page.width, height: kit.page.height }
+        : { width: kit.page.width, height: kit.page.height },
     )
   }
 
@@ -129,7 +130,7 @@ export const setBackground = async (instance: PDFEasy, str: string) => {
   const globalRaw = instance.globals.PLUGIN.__BACKGROUND_RAW__
 
   const { raw, type } = await getRequestImageRaw(
-    backgroundPurge ? globalRaw || str : str
+    backgroundPurge ? globalRaw || str : str,
   )
 
   kit.image(raw, 0, 0, { width: kit.page.width, height: kit.page.height })
@@ -145,50 +146,27 @@ export const setBackground = async (instance: PDFEasy, str: string) => {
   }
 }
 
-export const pageHandler = (instance: PDFEasy): Promise<void> => {
-  return new Promise(async (response, reject) => {
-    const doc = instance.pdfkit
+export const pageHandler = async (instance: PDFEasy): Promise<void> => {
+  const doc = instance.pdfkit
 
-    if (!doc) {
-      reject('PDFKit not exists.')
-      return
-    }
+  if (!doc) throw 'PDFKit not exists.'
 
-    if (!instance.options?.plugins) {
-      response()
-      return
-    }
+  if (!instance.options?.plugins) return
 
-    const range = doc.bufferedPageRange()
+  const range = doc.bufferedPageRange()
+  const total = range.start + range.count
 
-    let actually: number, total: number
+  for (let actually = range.start; actually < total; actually++) {
+    doc.switchToPage(actually)
 
-    for (
-      actually = range.start,
-        total = range.start + range.count,
-        range.start <= total;
-      actually < total;
-      actually++
-    ) {
-      if (!instance.options?.plugins) return
+    for (const plugin of instance.options.plugins) {
+      if (!plugin.page) continue
 
-      doc.switchToPage(actually)
-
-      for (const plugin of instance.options.plugins) {
-        if (!plugin.page) continue
-
-        for (const page of plugin.page) {
-          page &&
-            (await page(
-              generate(instance),
-              instance.pdfkit?.page as PDFKit.PDFPage,
-              actually + 1,
-              total
-            ))
-        }
+      for (const page of plugin.page) {
+        page && (await page(generate(instance), doc.page, actually + 1, total))
       }
     }
+  }
 
-    response(doc.flushPages())
-  })
+  doc.flushPages()
 }

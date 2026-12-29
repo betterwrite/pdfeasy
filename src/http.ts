@@ -4,7 +4,7 @@ import { ImageRaw } from './types'
 
 export const getBase64ByURL = (
   data: string,
-  response: any = 'blob'
+  response: any = 'blob',
 ): Promise<string> => {
   return new Promise((resolve, reject) => {
     // TODO: full response's support
@@ -37,35 +37,18 @@ export const getDataUri = (url: string): Promise<string> => {
     }
 
     image.onerror = () => {
-      rej()
+      rej(new Error(`[PDFEASY]: Could not load the image: ${url}`))
     }
 
     image.src = url
   })
 }
 
-export const getRequestImageRaw = (raw: string): Promise<ImageRaw> => {
-  return new Promise(async (res) => {
-    if (regex().base64(raw)) {
-      res({
-        raw,
-        type: 'base64',
-      })
-    }
+export const getRequestImageRaw = async (raw: string): Promise<ImageRaw> => {
+  if (!regex().base64(raw) && regex().http(raw)) {
+    return { raw: await getDataUri(raw), type: 'http' }
+  }
 
-    if (regex().http(raw)) {
-      await getDataUri(raw).then((data: string) => {
-        res({
-          raw: data,
-          type: 'http',
-        })
-      })
-    }
-
-    // TODO: getDataUri type
-    res({
-      raw,
-      type: 'base64',
-    })
-  })
+  // TODO: getDataUri type
+  return { raw, type: 'base64' }
 }

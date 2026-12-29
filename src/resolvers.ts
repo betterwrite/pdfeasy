@@ -24,7 +24,12 @@ export const resolveRunnerOptions = (
   options: Partial<RunOptions>
 ): RunOptions => {
   return {
-    type: options.type || (isBrowser ? 'client' : 'server'),
+    type:
+      options.type && options.type !== 'auto'
+        ? options.type
+        : isBrowser
+        ? 'client'
+        : 'server',
     clientEmit: options.clientEmit || 'blob',
     serverPath: options.serverPath || '/',
     colorSchema: options.colorSchema || 'RGB',
@@ -193,7 +198,8 @@ export const resolveContent = async (
         : {
             width: style.size?.width || undefined,
             height: style.size?.height || undefined,
-            scale: style.size?.scale || 1,
+            // Any scale makes PDFKit ignore a width and height given together.
+            scale: style.size?.scale || undefined,
           }
     )
   }
@@ -218,6 +224,15 @@ export const resolveContent = async (
     }
   }
 
+  /** Starts the document's form once: PDFKit drops the previous one. */
+  const initForm = () => {
+    const { data } = (app as any)._root
+
+    if (!data.AcroForm) app.initForm()
+
+    return data.AcroForm.data.Fields.length as number
+  }
+
   const addCheckbox = async () => {
     const backgroundColor = resolveColor(
       content.checkbox?.backgroundColor || defaults.checkbox.backgroundColor,
@@ -229,9 +244,11 @@ export const resolveContent = async (
     )
     const size = content.checkbox?.size || defaults.checkbox.size
 
-    app.initForm()
+    const fields = initForm()
+    // Fields with the same name share their value.
+    const name = fields ? `checked-${fields + 1}` : 'checked'
 
-    app.formCheckbox('checked', app.x, app.y, size, size, {
+    app.formCheckbox(name, app.x, app.y, size, size, {
       backgroundColor,
       borderColor,
     })
@@ -299,7 +316,7 @@ export const resolveContent = async (
       "[PDFEASY]: Formulary block is under construction. Don't use this in production."
     )
 
-    app.initForm()
+    initForm()
 
     for (const item of content.form) {
       const width =
@@ -477,9 +494,9 @@ export const resolveFontName = (name: string, type: FontKey) => {
 
 export const resolveSvgToPNG = (raw: string): Promise<{ raw: string }> => {
   return new Promise((res, rej) => {
-    const set = !raw.includes('<svg xmlns="http://www.w3.org/2000/svg"')
-      ? raw.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg"')
-      : raw
+    const set = /<svg[^>]*\sxmlns=/.test(raw)
+      ? raw
+      : raw.replace(/<svg(?=[\s/>])/, '<svg xmlns="http://www.w3.org/2000/svg"')
 
     const blob = new Blob([set], {
       type: 'image/svg+xml;charset=utf-8',
@@ -506,7 +523,7 @@ export const resolveSvgToPNG = (raw: string): Promise<{ raw: string }> => {
       res({ raw: url })
     }
     image.onerror = () => {
-      rej()
+      rej(new Error('[PDFEASY]: Could not load the svg.'))
     }
 
     // TODO: other blob performatic method
