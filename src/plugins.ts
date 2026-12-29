@@ -175,7 +175,7 @@ export const pageHandler = (instance: PDFEasy): Promise<void> => {
       doc.switchToPage(actually)
 
       for (const plugin of instance.options.plugins) {
-        if (!plugin.page) return
+        if (!plugin.page) continue
 
         for (const page of plugin.page) {
           page &&

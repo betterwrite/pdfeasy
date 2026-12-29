@@ -21,11 +21,11 @@ export const resolveRunnerOptions = (
   options: Partial<RunOptions>
 ): RunOptions => {
   return {
-    type: options.type || isBrowser ? 'client' : 'server',
+    type: options.type || (isBrowser ? 'client' : 'server'),
     clientEmit: options.clientEmit || 'blob',
     serverPath: options.serverPath || '/',
     colorSchema: options.colorSchema || 'RGB',
-    cwd: options?.cwd || !isBrowser ? process.cwd() : '/',
+    cwd: options.cwd || (isBrowser ? '/' : process.cwd()),
   }
 }
 

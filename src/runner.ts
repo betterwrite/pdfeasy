@@ -345,26 +345,29 @@ export class PDFEasy {
       })
 
       if (this.runOptions?.type === 'server') {
-        this.pdfkit?.pipe(
-          createWriteStream(
-            path.resolve(this.runOptions.cwd + this.runOptions.serverPath) +
-              `/${this.options?.exports?.name || 'New PDF'}.pdf`
-          )
+        const file = createWriteStream(
+          path.resolve(this.runOptions.cwd + this.runOptions.serverPath) +
+            `/${this.options?.exports?.name || 'New PDF'}.pdf`
         )
+
+        // Settle only once the file is on disk, or could not be written.
+        file.on('finish', () => res('done'))
+        file.on('error', rej)
+
+        this.pdfkit.pipe(file)
 
         this.pipeline()
           .then(async () => {
             await runPluginBackground(this)
+
+            // Page callbacks draw on buffered pages, so they must precede `end()`.
+            await pageHandler(this)
 
             this.options?.plugins?.forEach(
               ({ onAfter }) => onAfter && onAfter()
             )
 
             this.pdfkit?.end()
-
-            pageHandler(this).then(() => {
-              res('done')
-            })
           })
           .catch(() => {
             rej('Pipeline error.')
