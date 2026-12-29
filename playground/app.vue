@@ -1,6 +1,5 @@
 <template>
   <div class="flex font-raleway flex-col w-full h-screen bg-primary">
-    <SeoKit />
     <header class="flex font-poppins text-lg gap-5 justify-between items-center bg-secondary p-2 font-bold text-white w-full">
       <div class="flex gap-2 items-center">
         <img class="w-6" src="/logo.png" />

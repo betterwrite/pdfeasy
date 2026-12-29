@@ -1,4 +1,7 @@
-import type PDFDocumentWithTables from 'pdfkit-table'
+import type PDFDocumentConstructor from 'pdfkit-table'
+
+export type PDFDocumentWithTables = PDFKit.PDFDocument &
+  InstanceType<typeof PDFDocumentConstructor>
 
 /* pdfkit-table */
 interface TableRect {

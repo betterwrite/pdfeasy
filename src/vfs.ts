@@ -13,9 +13,13 @@ export const setExternalFonts = async (instance: PDFEasy) => {
     const allContentFonts: string[] = []
 
     instance.contents.forEach((content) => {
+      if (typeof content === 'string') return
+
       if (content.text?.font) allContentFonts.push(content.text?.font)
       if (content.stack) {
         content.stack.forEach((_content) => {
+          if (typeof _content === 'string') return
+
           if (_content.text?.font) allContentFonts.push(_content.text?.font)
         })
       }

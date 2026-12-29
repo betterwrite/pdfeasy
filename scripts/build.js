@@ -1,6 +1,6 @@
+const path = require('path')
 const { build } = require('esbuild')
 const alias = require('esbuild-plugin-alias')
-const replace = require('esbuild-plugin-resolve')
 
 const browserPlugin = require('node-stdlib-browser/helpers/esbuild/plugin')
 const stdlib = require('node-stdlib-browser')
@@ -28,15 +28,17 @@ const client = () => {
         global: 'global',
         process: 'process',
         Buffer: 'Buffer',
+        // Referenced by pdfkit; undefined in ES modules, which breaks SSR imports.
+        __filename: '"/pdfkit.js"',
       },
       plugins: [
         alias({
-          pdfkit: require.resolve('pdfkit/js/pdfkit.standalone.js'),
+          // Not reachable through pdfkit's `exports`, so locate it by path.
+          pdfkit: path.join(
+            path.dirname(require.resolve('pdfkit')),
+            'pdfkit.standalone.js'
+          ),
           fontkit: require.resolve('fontkit-next'),
-        }),
-        replace({
-          // See https://stackoverflow.com/questions/55128930/fs-readfile-or-fs-readfilesync-not-a-function-exception-but-why?noredirect=1&lq=1
-          "var fs = require('fs');": "import fs from 'fs';",
         }),
         browserPlugin(stdlib),
         importPath,
@@ -61,14 +63,18 @@ const node = () => {
       logLevel: 'info',
       entryPoints: ['./src/index.ts'],
       outfile: `./dist/node.${format}.js`,
+      // Bundled CJS deps still call `require` (e.g. for the external pdfkit),
+      // which does not exist in ES modules.
+      banner:
+        format === 'esm'
+          ? {
+              js: "import { createRequire as __createRequire } from 'module';const require = __createRequire(import.meta.url);",
+            }
+          : {},
       bundle: true,
       sourcemap: process.env.NODE_ENV === 'production',
       minify: process.env.NODE_ENV === 'production',
       plugins: [
-        replace({
-          // See https://github.com/Pzixel/PDFKit-example/pull/1/files
-          "var fs = _interopDefault(require('fs'));": "var fs = require('fs');",
-        }),
         alias({
           fontkit: require.resolve('fontkit-next'),
         }),

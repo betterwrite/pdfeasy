@@ -6,7 +6,7 @@ import {
   PluginGenerate,
   PluginPageTextOptions,
 } from './types'
-import { regex } from './utils'
+import { regex, toPDFKitAlign } from './utils'
 import { resolveFontFamily } from './resolvers'
 import { getRequestImageRaw } from './http'
 
@@ -79,7 +79,7 @@ export const generate = (instance: PDFEasy): PluginGenerate => {
         {
           lineBreak: false,
           indent: style.indent || defaults.text.indent,
-          align: style.align || defaults.text.align,
+          align: toPDFKitAlign(style.align || defaults.text.align),
           paragraphGap: style.paragraphMargin || defaults.text.paragraphMargin,
           lineGap: style.lineHeight || defaults.text.lineHeight,
           destination: style.destination || defaults.text.destination,

@@ -1,22 +1,22 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   ssr: false,
-  runtimeConfig: {
-    public: {
-      siteUrl: 'https://betterwrite.github.io/pdfeasy/',
-      siteName: 'PDFEasy Playground',
-      siteDescription: 'Test pdfeasy npm package without install it!',
-      language: 'en-US',
-    }
+  site: {
+    url: 'https://betterwrite.github.io',
+    name: 'PDFEasy Playground',
+    description: 'Test pdfeasy npm package without install it!',
+    defaultLocale: 'en-US',
   },
+  // robots.txt cannot be served under a base URL; the others need SSR.
+  robots: { robotsTxt: false },
+  ogImage: { enabled: false },
+  aiReady: { enabled: false },
   app: {
     baseURL: '/pdfeasy/'
   },
-  extends: [
-    'nuxt-seo-kit'
-  ],
   modules: [
     'pdfeasy/nuxt',
+    '@nuxtjs/seo',
     'nuxt-monaco-editor',
     '@unocss/nuxt',
     '@vueuse/nuxt'

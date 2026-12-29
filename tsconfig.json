@@ -6,7 +6,7 @@
       "skipLibCheck": true,
       "sourceMap": true,
       "outDir": "./dist",
-      "moduleResolution": "node",
+      "moduleResolution": "bundler",
       "removeComments": false,
       "noImplicitAny": true,
       "strictNullChecks": true,
@@ -21,7 +21,6 @@
       "emitDecoratorMetadata": true,
       "experimentalDecorators": true,
       "resolveJsonModule": true,
-      "baseUrl": ".",
       "paths": {
         "pdfeasy": ["./src/index.ts"],
         "#app": ["./node_modules/nuxt/dist/app/index.d.ts"]

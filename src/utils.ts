@@ -1,4 +1,4 @@
-import { PDFEasyDefaults } from 'src/types'
+import { PDFEasyDefaults, TextAlign } from './types'
 
 export const isBrowser =
   typeof window === 'object' && typeof document === 'object'
@@ -116,3 +116,9 @@ export const pageSizes = () => {
     TABLOID: [792.0, 1224.0],
   }
 }
+
+/**
+ * PDFKit has no `start`/`end` and lays both out as `left`.
+ */
+export const toPDFKitAlign = (align: TextAlign) =>
+  align as PDFKit.Mixins.TextOptions['align']

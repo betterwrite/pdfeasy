@@ -1,4 +1,4 @@
-import { $fetch } from 'ohmyfetch'
+import { $fetch } from 'ofetch'
 import { regex } from './utils'
 import { ImageRaw } from './types'
 

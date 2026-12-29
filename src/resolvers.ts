@@ -1,5 +1,5 @@
 import { RunOptions } from './types'
-import { isBrowser } from './utils'
+import { isBrowser, toPDFKitAlign } from './utils'
 import type {
   Content,
   ContentText,
@@ -11,8 +11,8 @@ import type {
   Fonts,
   FontKey,
   ContentQRCode,
+  PDFDocumentWithTables,
 } from './types'
-import type PDFDocumentWithTables from 'pdfkit-table'
 import QRCode from 'qrcode'
 import { HEXToCMYK } from './schemas'
 import { getRequestImageRaw } from './http'
@@ -68,7 +68,7 @@ export const resolveContent = async (
   const addOnlyStringText = async (str: string) => {
     await app.text(str, position.x, position.y, {
       indent: defaults.text.indent,
-      align: defaults.text.align,
+      align: toPDFKitAlign(defaults.text.align),
       paragraphGap: defaults.text.paragraphMargin,
       lineGap: defaults.text.lineHeight,
       destination: defaults.text.destination,
@@ -107,7 +107,7 @@ export const resolveContent = async (
         .text(entity.raw, position.x, position.y, {
           continued: !isLast,
           indent: entity.text.indent || defaults.text.indent,
-          align: entity.text.align || defaults.text.align,
+          align: toPDFKitAlign(entity.text.align || defaults.text.align),
           paragraphGap:
             entity.text.paragraphMargin || entity.text.paragraphMargin,
           lineGap: entity.text.lineHeight || entity.text.lineHeight,
@@ -131,7 +131,7 @@ export const resolveContent = async (
       .fillOpacity(style?.opacity || defaults.text.opacity)
       .text(data, position.x, position.y, {
         indent: style?.indent || defaults.text.indent,
-        align: style?.align || defaults.text.align,
+        align: toPDFKitAlign(style?.align || defaults.text.align),
         paragraphGap: style?.paragraphMargin || defaults.text.paragraphMargin,
         lineGap: style?.lineHeight || defaults.text.lineHeight,
         destination: style?.destination || defaults.text.destination,
@@ -149,7 +149,7 @@ export const resolveContent = async (
       .fillOpacity(defaults.text.opacity)
       .text(content.raw, position.x, position.y, {
         indent: defaults.text.indent,
-        align: defaults.text.align,
+        align: toPDFKitAlign(defaults.text.align),
         paragraphGap: defaults.text.paragraphMargin,
         lineGap: defaults.text.lineHeight,
         destination: defaults.text.destination,
@@ -279,7 +279,7 @@ export const resolveContent = async (
     }
 
     try {
-      await app.table(table, options)
+      await app.table(table as Parameters<typeof app.table>[0], options)
     } catch (e) {}
   }
 

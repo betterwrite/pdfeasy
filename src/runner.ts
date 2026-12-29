@@ -2,7 +2,6 @@ import PDFDocumentWithTables from 'pdfkit-table'
 import blobStream from 'blob-stream'
 import mitt from 'mitt'
 import path from 'path'
-import { saveAs } from 'file-saver'
 import { resolveContent, resolveCover } from './resolvers'
 import { pdfDefaults } from './utils'
 import {
@@ -21,7 +20,7 @@ import { setExternalFonts } from './vfs'
 import { createWriteStream } from 'fs'
 import { RunnerOptions, RunOptions } from './types'
 import { onPageAdded } from './events'
-import { resolveRunnerOptions } from 'src/resolvers'
+import { resolveRunnerOptions } from './resolvers'
 import { pageHandler, runPluginBackground } from './plugins'
 
 /**
@@ -248,7 +247,9 @@ export class PDFEasy {
         }
     })
 
-    this.pdfkit = new PDFDocumentWithTables(this.options.document)
+    this.pdfkit = new PDFDocumentWithTables(
+      this.options.document
+    ) as DocBase
   }
 
   /**
@@ -395,12 +396,14 @@ export class PDFEasy {
               res(stream.toBlobURL('application/pdf'))
               break
             case 'save':
-              saveAs(
-                stream.toBlob('application/pdf'),
-                `/${this.options?.exports?.name || 'New PDF'}.pdf`
-              )
+              // Loaded on demand: it reads `navigator` on evaluation, which breaks SSR.
+              import('file-saver')
+                .then(({ saveAs }) => {
+                  saveAs(stream.toBlob('application/pdf'), `/${this.options?.exports?.name || 'New PDF'}.pdf`)
 
-              res('done')
+                  res('done')
+                })
+                .catch(rej)
               break
             case 'open-link':
               const url = stream.toBlobURL('application/pdf')
