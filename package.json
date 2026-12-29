@@ -26,6 +26,16 @@
   },
   "exports": {
     ".": {
+      "node": {
+        "import": {
+          "types": "./dist/index.d.mts",
+          "default": "./dist/node.esm.js"
+        },
+        "require": {
+          "types": "./dist/index.d.cts",
+          "default": "./dist/node.cjs.js"
+        }
+      },
       "import": {
         "types": "./dist/index.d.mts",
         "default": "./dist/client.esm.js"
@@ -33,8 +43,7 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/client.cjs.js"
-      },
-      "node": "./dist/node.esm.js"
+      }
     },
     "./vue": {
       "import": {

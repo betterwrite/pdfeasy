@@ -9,6 +9,7 @@ export default defineConfig([
     entry: ['src/index.ts'],
     outDir: 'dist',
     format: ['esm', 'cjs'],
+    checks: { legacyCjs: false }, // CJS is published on purpose
     clean: false,
     dts: { dtsOnly: true, sourcemap: false },
   },
@@ -16,6 +17,7 @@ export default defineConfig([
     entry: ['src/vue/index.ts'],
     outDir: 'dist/vue',
     format: ['esm', 'cjs'],
+    checks: { legacyCjs: false }, // CJS is published on purpose
     clean: false,
     sourcemap: false,
     dts: { sourcemap: false },

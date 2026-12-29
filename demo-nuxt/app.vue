@@ -3,6 +3,7 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue';
 import { useNuxtApp } from '#app';
 
 const { $pdf } = useNuxtApp()
@@ -36,11 +37,14 @@ $pdf.add([
   { raw: 'Hello NUXT!', text: { fontSize: 22 }},
 ])
 
-$pdf.run().then(blob => {
-  const iframe = document.querySelector('#pdf')
+// browser only: on the server, run() writes a file to disk
+onMounted(() => {
+  $pdf.run().then(blob => {
+    const iframe = document.querySelector('#pdf')
 
-  iframe.src = blob
-}).catch((err) => {
-  console.error(err)
+    iframe.src = blob
+  }).catch((err) => {
+    console.error(err)
+  })
 })
 </script>

@@ -43,7 +43,7 @@ pnpm play:dev         # Playground dev server
 pnpm node:script      # Server-side example scripts
 ```
 
-The build uses a custom **ESBuild** script at `scripts/build.js` — it produces four bundles: `client.cjs.js`, `client.esm.js`, `node.cjs.js`, `node.esm.js`. `tsdown` (`tsdown.config.ts`) then generates the core type declarations and builds `dist/vue` and `dist/nuxt`; it must not clean `dist`.
+The build uses a custom **ESBuild** script at `scripts/build.js` — it produces four bundles: `client.cjs.js`, `client.esm.js`, `node.cjs.js`, `node.esm.js`. `tsdown` (`tsdown.config.mts`) then generates the core type declarations and builds `dist/vue` and `dist/nuxt`; it must not clean `dist`.
 
 ## Architecture
 
@@ -96,7 +96,7 @@ The build produces separate client and node bundles because the browser requires
 
 ## Testing
 
-Tests live in `test/`. The test environment is `happy-dom` (configured in `vitest.config.ts`). Tests require a production build to exist first — `pnpm test` handles this automatically via `pnpm build:prod && vitest run --coverage`.
+Tests live in `test/`. The test environment is `happy-dom` (configured in `vitest.config.mts`). Tests require a production build to exist first — `pnpm test` handles this automatically via `pnpm build:prod && vitest run --coverage`.
 
 `test/setup.ts` loads pdfkit before the `document` global exists; its CJS build otherwise mistakes the test process for a browser.
 

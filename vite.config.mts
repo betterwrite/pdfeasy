@@ -7,7 +7,7 @@ export default defineConfig({
     alias: [
       {
         find: 'pdfeasy',
-        replacement: resolve(__dirname, './dist/client.esm.js'),
+        replacement: resolve(import.meta.dirname, './dist/client.esm.js'),
       },
     ],
   },
