@@ -22,6 +22,7 @@ Client/Server Side PDF-Generator based in PDFKit
 - **✅ Custom Fonts && Purge Unused Fonts**
 - **✅ [Nuxt](./docs/nuxt.md) & [Vue](./docs/vue.md) Support**
 - **✅ Plugins Ready!**
+- **✅ Support for Node 22.x or Higher
 
 ## Setup
 
@@ -249,17 +250,3 @@ See [source demo](./demo) for more explanations
 See [examples](./examples/) for .pdf results.
 
 See [scripts](./scripts/generate/) for server-side runner.
-
-## Bundles
-
-`pdfeasy/dist/client.cjs`
-
-`pdfeasy/dist/client.esm.js`
-
-`pdfeasy/dist/node.cjs`
-
-`pdfeasy/dist/node.esm.js`
-
-`pdfeasy/vue`
-
-`pdfeasy/nuxt`
