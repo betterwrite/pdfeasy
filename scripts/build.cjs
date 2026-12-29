@@ -5,9 +5,12 @@ const alias = require('esbuild-plugin-alias')
 const browserPlugin = require('node-stdlib-browser/helpers/esbuild/plugin')
 const stdlib = require('node-stdlib-browser')
 
-const importPath = require('./esbuild-import-path')
-const vendorSourceMap = require('./esbuild-vendor-sourcemap')
-const dirnameAndFilenameSupport = require('./esbuild-dirname-and-filename')
+const importPath = require('./esbuild-import-path.cjs')
+const vendorSourceMap = require('./esbuild-vendor-sourcemap.cjs')
+const dirnameAndFilenameSupport = require('./esbuild-dirname-and-filename.cjs')
+
+// The package is ESM, so CJS bundles need their own extension.
+const ext = { esm: 'esm.js', cjs: 'cjs' }
 
 const client = () => {
   const make = async (format) => {
@@ -18,7 +21,7 @@ const client = () => {
       logLevel: 'info',
       format,
       entryPoints: ['./src/index.ts'],
-      outfile: `./dist/client.${format}.js`,
+      outfile: `./dist/client.${ext[format]}`,
       bundle: true,
       minify: process.env.NODE_ENV === 'production',
       sourcemap: process.env.NODE_ENV === 'production',
@@ -62,7 +65,7 @@ const node = () => {
       color: true,
       logLevel: 'info',
       entryPoints: ['./src/index.ts'],
-      outfile: `./dist/node.${format}.js`,
+      outfile: `./dist/node.${ext[format]}`,
       // Bundled CJS deps still call `require` (e.g. for the external pdfkit),
       // which does not exist in ES modules.
       banner:

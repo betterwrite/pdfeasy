@@ -251,11 +251,11 @@ See [scripts](./scripts/generate/) for server-side runner.
 
 ## Bundles
 
-`pdfeasy/dist/client.cjs.js`
+`pdfeasy/dist/client.cjs`
 
 `pdfeasy/dist/client.esm.js`
 
-`pdfeasy/dist/node.cjs.js`
+`pdfeasy/dist/node.cjs`
 
 `pdfeasy/dist/node.esm.js`
 

@@ -53,11 +53,11 @@ $pdf.add([
   }}
 ])`)
 
+const { $pdf } = useNuxtApp()
+
 onMounted(() => {
   watchDebounced(raw, () => {
-    const template = `const { $pdf } = useNuxtApp()
-    
-$pdf.new()
+    const template = `$pdf.new()
 
 ${raw.value}
 
@@ -68,7 +68,7 @@ $pdf.run({ type: 'client', clientEmit: 'blob' }).then(blob => {
 }).catch(() => {})`
 
     try {
-      eval(template)
+      new Function('$pdf', template)($pdf)
     } catch(e) {}
 }, { immediate: true, debounce: 500 })
 })

@@ -43,7 +43,7 @@ pnpm play:dev         # Playground dev server
 pnpm node:script      # Server-side example scripts
 ```
 
-The build uses a custom **ESBuild** script at `scripts/build.js` — it produces four bundles: `client.cjs.js`, `client.esm.js`, `node.cjs.js`, `node.esm.js`. `tsdown` (`tsdown.config.mts`) then generates the core type declarations and builds `dist/vue` and `dist/nuxt`; it must not clean `dist`.
+The build uses a custom **ESBuild** script at `scripts/build.cjs` — it produces four bundles: `client.cjs`, `client.esm.js`, `node.cjs`, `node.esm.js`. `tsdown` (`tsdown.config.mts`) then generates the core type declarations and builds `dist/vue` and `dist/nuxt`; it must not clean `dist`.
 
 ## Architecture
 

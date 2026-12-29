@@ -4,6 +4,7 @@
   "description": "Client/Server Side PDF-Creator based in PDFKit",
   "author": "Novout <novout@hotmail.com>",
   "license": "MIT",
+  "type": "module",
   "repository": "https://github.com/betterwrite/pdfeasy",
   "bugs": {
     "url": "https://github.com/betterwrite/pdfeasy/issues"
@@ -33,7 +34,7 @@
         },
         "require": {
           "types": "./dist/index.d.cts",
-          "default": "./dist/node.cjs.js"
+          "default": "./dist/node.cjs"
         }
       },
       "import": {
@@ -42,7 +43,7 @@
       },
       "require": {
         "types": "./dist/index.d.cts",
-        "default": "./dist/client.cjs.js"
+        "default": "./dist/client.cjs"
       }
     },
     "./vue": {
@@ -61,10 +62,12 @@
         "default": "./dist/nuxt/module.mjs"
       }
     },
+    "./dist/client.cjs.js": "./dist/client.cjs",
+    "./dist/node.cjs.js": "./dist/node.cjs",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
-  "main": "./dist/client.cjs.js",
+  "main": "./dist/client.cjs",
   "module": "./dist/client.esm.js",
   "node": "./dist/node.esm.js",
   "types": "./dist/index.d.cts",
@@ -79,16 +82,16 @@
     }
   },
   "scripts": {
-    "format": "prettier src/**/*.ts scripts/**/*.js --write",
-    "build": "rimraf dist && cross-env NODE_ENV=development node scripts/build.js && tsdown && rimraf dist/index.cjs",
-    "build:prod": "rimraf dist && cross-env NODE_ENV=production node scripts/build.js && tsdown && rimraf dist/index.cjs",
+    "format": "prettier src/**/*.ts scripts/**/*.{js,cjs} --write",
+    "build": "rimraf dist && cross-env NODE_ENV=development node scripts/build.cjs && tsdown && rimraf dist/index.cjs",
+    "build:prod": "rimraf dist && cross-env NODE_ENV=production node scripts/build.cjs && tsdown && rimraf dist/index.cjs",
     "test": "pnpm build:prod && vitest run --coverage",
     "node:script": "pnpm build:prod && node ./scripts/generate/run-node.js",
     "demo": "pnpm build:prod && vite --port 3000",
     "demo:nuxt": "pnpm build:prod && nuxi dev demo-nuxt",
     "play:dev": "pnpm build:prod && nuxi dev playground",
-    "play:deploy": "pnpm build:prod && nuxi generate playground && gh-pages --dotfiles -d playground/.output/public -t true",
-    "play:preview": "pnpm build:prod && nuxi generate playground && vite preview playground --outDir .output/public --base /pdfeasy/",
+    "play:deploy": "pnpm build:prod && nuxi build playground --preset static && gh-pages --dotfiles -d playground/.output/public -t true",
+    "play:preview": "pnpm build:prod && nuxi build playground --preset static && vite preview playground --outDir .output/public --base /pdfeasy/",
     "patch": "generi log patch",
     "minor": "generi log minor",
     "major": "generi log major"
@@ -113,7 +116,6 @@
   },
   "devDependencies": {
     "@nuxt/devtools": "^4.4.0",
-    "@nuxtjs/seo": "6.2.1",
     "@types/blob-stream": "0.1.33",
     "@types/file-saver": "2.0.7",
     "@types/node": "26.6.12",

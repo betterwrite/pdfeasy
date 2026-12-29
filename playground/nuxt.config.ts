@@ -1,22 +1,65 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const description = 'Test pdfeasy npm package without install it!'
+
 export default defineNuxtConfig({
   ssr: false,
-  site: {
-    url: 'https://betterwrite.github.io',
-    name: 'PDFEasy Playground',
-    description: 'Test pdfeasy npm package without install it!',
-    defaultLocale: 'en-US',
+  hooks: {
+    // On Windows, Nuxt registers this driver as a `file://` URL, which the
+    // prerenderer's bundler only reaches as an undeclared external.
+    'nitro:init'(nitro) {
+      nitro.hooks.hook('prerender:config', (config) => {
+        const driver = config.storage?.['internal:nuxt:prerender']?.driver
+
+        if (driver?.startsWith('file:')) {
+          config.rollupConfig = {
+            ...config.rollupConfig,
+            external: [driver],
+          }
+        }
+      })
+    },
+    // Nuxt still sets Vite's deprecated `css.devSourcemap`; pass it by its new name.
+    'vite:extendConfig'(config) {
+      if (config.css?.devSourcemap === undefined) return
+
+      const { devSourcemap, ...css } = config.css
+
+      Object.assign(config, {
+        css,
+        dev: { ...config.dev, sourcemap: { css: devSourcemap } },
+      })
+    },
   },
-  // robots.txt cannot be served under a base URL; the others need SSR.
-  robots: { robotsTxt: false },
-  ogImage: { enabled: false },
-  aiReady: { enabled: false },
+  vite: {
+    build: {
+      // monaco-editor alone is several MB
+      chunkSizeWarningLimit: 10000,
+      rolldownOptions: { checks: { bundlerTimings: false } },
+    },
+  },
   app: {
-    baseURL: '/pdfeasy/'
+    baseURL: '/pdfeasy/',
+    head: {
+      htmlAttrs: { lang: 'en-US' },
+      title: 'PDFEasy Playground',
+      link: [
+        { rel: 'canonical', href: 'https://betterwrite.github.io/pdfeasy/' },
+        { rel: 'icon', href: '/pdfeasy/favicon.ico' },
+      ],
+      meta: [
+        { name: 'description', content: description },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:title', content: 'PDFEasy Playground' },
+        { property: 'og:description', content: description },
+        {
+          property: 'og:url',
+          content: 'https://betterwrite.github.io/pdfeasy/',
+        },
+      ],
+    },
   },
   modules: [
     'pdfeasy/nuxt',
-    '@nuxtjs/seo',
     'nuxt-monaco-editor',
     '@unocss/nuxt',
     '@vueuse/nuxt'
@@ -24,6 +67,8 @@ export default defineNuxtConfig({
   unocss: {
     preflight: true,
     webFonts: {
+      // The default gives up after 2s and ships the page without its fonts.
+      timeouts: false,
       fonts: {
         poppins: 'Poppins',
         raleway: 'Raleway'
