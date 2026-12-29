@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
       "target": "es6",
-      "module": "commonjs",
+      "module": "esnext",
       "lib": ["dom", "es6", "es2017", "esnext.asynciterable"],
       "skipLibCheck": true,
       "sourceMap": true,
@@ -22,6 +22,10 @@
       "experimentalDecorators": true,
       "resolveJsonModule": true,
       "baseUrl": ".",
+      "paths": {
+        "pdfeasy": ["./src/index.ts"],
+        "#app": ["./node_modules/nuxt/dist/app/index.d.ts"]
+      },
       "declaration": true,
       "declarationMap": true,
       "declarationDir": "./dist"

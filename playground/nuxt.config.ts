@@ -16,7 +16,7 @@ export default defineNuxtConfig({
     'nuxt-seo-kit'
   ],
   modules: [
-    'nuxt-pdfeasy',
+    'pdfeasy/nuxt',
     'nuxt-monaco-editor',
     '@unocss/nuxt',
     '@vueuse/nuxt'

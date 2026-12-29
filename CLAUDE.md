@@ -4,71 +4,52 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-PDFEasy is a client/server-side PDF generator built on top of [PDFKit](https://pdfkit.org/). It is organized as a **pnpm monorepo** managed with **Lerna** and **Nx**.
+PDFEasy is a client/server-side PDF generator built on top of [PDFKit](https://pdfkit.org/). It is a **single package** (`pdfeasy`) managed with **pnpm** — no workspaces, one `package.json` and one lockfile at the root.
 
-### Packages
+### Entry points
 
-| Package | Name | Description |
+| Import | Source | Description |
 |---|---|---|
-| `packages/core` | `pdfeasy` | Core library — the main PDF generation engine |
-| `packages/vue` | `vue-pdfeasy` | Vue 3 composable plugin (`usePDF`) |
-| `packages/nuxt` | `nuxt-pdfeasy` | Nuxt module wrapping the core |
-| `packages/playground` | — | Nuxt app for manual testing |
+| `pdfeasy` | `src/index.ts` | Core library — the main PDF generation engine |
+| `pdfeasy/vue` | `src/vue` | Vue 3 plugin and composable (`usePDF`) |
+| `pdfeasy/nuxt` | `src/nuxt` | Nuxt module wrapping the core |
+
+`vue` and `nuxt` are optional peer dependencies. The wrappers import the core as `pdfeasy` (package self-reference), never by relative path, so the consumer's bundler picks the right core bundle.
+
+### Apps (not published)
+
+| Folder | Description |
+|---|---|
+| `demo` | Vite demo of the core |
+| `demo-nuxt` | Minimal Nuxt app using `pdfeasy/nuxt` |
+| `playground` | Nuxt playground with editor, deployed to GitHub Pages |
+
+They have no `package.json`; their dependencies are root `devDependencies`, and they consume the built `dist`.
 
 ## Commands
 
-All commands run from the **repo root** via Lerna unless stated otherwise.
+All commands run from the repo root.
 
 ```bash
-# Install deps (pnpm required)
-pnpm install
-
-# Build all packages (dev mode)
-pnpm build
-
-# Build all packages (production, minified)
-pnpm build:prod
-
-# Run all tests (builds core first, then runs vitest)
-pnpm test
-
-# Format all packages
-pnpm format
-
-# Start playground dev server
-pnpm play:dev
-
-# Start demo (core package vite dev server, port 3000)
-# Run from packages/core after building
-pnpm demo
+pnpm install          # Install deps (pnpm required)
+pnpm build            # Build everything (dev mode)
+pnpm build:prod       # Build everything (production, minified)
+pnpm test             # Production build, then vitest with coverage
+pnpm vitest run test/<file>.test.ts   # Single test file
+pnpm format           # Prettier
+pnpm demo             # Vite demo, port 3000
+pnpm demo:nuxt        # Minimal Nuxt demo
+pnpm play:dev         # Playground dev server
+pnpm node:script      # Server-side example scripts
 ```
 
-### Core package commands (run from `packages/core`)
-
-```bash
-# Build (dev)
-pnpm build
-
-# Build (prod)
-pnpm build:prod
-
-# Run tests with coverage (builds prod first)
-pnpm test
-
-# Run a single test file
-pnpm vitest run test/<file>.test.ts
-
-# Run node.js server-side script
-pnpm node:script
-```
-
-The build uses a custom **ESBuild** script at `packages/core/scripts/build.js` — it produces four bundles: `client.cjs.js`, `client.esm.js`, `node.cjs.js`, `node.esm.js`. Type declarations are generated separately via `tsup`.
+The build uses a custom **ESBuild** script at `scripts/build.js` — it produces four bundles: `client.cjs.js`, `client.esm.js`, `node.cjs.js`, `node.esm.js`. `tsup` (`tsup.config.ts`) then generates the core type declarations and builds `dist/vue` and `dist/nuxt`; it must not clean `dist`.
 
 ## Architecture
 
-### Core (`packages/core/src`)
+### Core (`src`)
 
-The `PDFEasy` class in [`runner.ts`](packages/core/src/runner.ts) is the central object. It is exported as a singleton default (`new PDFEasy()`).
+The `PDFEasy` class in [`runner.ts`](src/runner.ts) is the central object. It is exported as a singleton default (`new PDFEasy()`).
 
 Key public API methods: `new()` → `add()` → `run()`.
 
@@ -101,20 +82,20 @@ Plugins are objects with optional `cover`, `background`, `page[]`, `onBefore`, a
 
 When `colorSchema: 'CMYK'` is passed to `run()`, all hex colors in content are converted to CMYK arrays before rendering.
 
-### Vue wrapper (`packages/vue/src`)
+### Vue wrapper (`src/vue`)
 
 Provides a `PDFPlugin` (Vue install) and `usePDF()` composable that wraps the singleton `pdfeasy` instance. Built with `tsup`.
 
-### Nuxt wrapper (`packages/nuxt/src`)
+### Nuxt wrapper (`src/nuxt`)
 
 A Nuxt module that injects the core as `$pdf` via `useNuxtApp()`.
 
 ## Dual Bundle (client vs. node)
 
-The build produces separate client and node bundles because the browser requires polyfills (`path-browserify`, `crypto-browserify`, `stream-browserify`) defined in the `browser` field of `packages/core/package.json`. The `esbuild-plugin-*` plugins in the build script handle these substitutions.
+The build produces separate client and node bundles because the browser requires polyfills (`path-browserify`, `crypto-browserify`, `stream-browserify`) defined in the `browser` field of `package.json`. The `esbuild-plugin-*` plugins in the build script handle these substitutions.
 
 ## Testing
 
-Tests live in `packages/core/test/`. The test environment is `happy-dom` (configured in `vitest.config.ts`). Tests require a production build to exist first — `pnpm test` handles this automatically via `pnpm build:prod && vitest run --coverage`.
+Tests live in `test/`. The test environment is `happy-dom` (configured in `vitest.config.ts`). Tests require a production build to exist first — `pnpm test` handles this automatically via `pnpm build:prod && vitest run --coverage`.
 
 Coverage is collected from `src/` only, excluding `dist/`, `examples/`, and `scripts/`.

@@ -1,18 +1,21 @@
 import { fileURLToPath } from 'url'
-import { defineNuxtModule, addPlugin, createResolver } from '@nuxt/kit'
+import { defineNuxtModule, addPlugin, createResolver } from 'nuxt/kit'
+import type { NuxtModule } from 'nuxt/schema'
+// Loads the module augmented below; `declare module` alone does not.
+import type {} from 'nuxt/app'
 import { PDFEasy } from 'pdfeasy'
 
 export interface ModuleOptions {}
 
-export default defineNuxtModule<ModuleOptions>({
+const pdfeasyModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: {
-    name: 'nuxt-pdfeasy',
+    name: 'pdfeasy/nuxt',
     configKey: 'pdfeasy',
     compatibility: {
       nuxt: '>=3.0.0',
     },
   },
-  setup (options, nuxt) {
+  setup (_options, nuxt) {
     const { resolve } = createResolver(import.meta.url)
     const runtimeDir = fileURLToPath(new URL('./runtime', import.meta.url))
 
@@ -22,7 +25,9 @@ export default defineNuxtModule<ModuleOptions>({
   }
 })
 
-declare module '#app' {
+export default pdfeasyModule
+
+declare module 'nuxt/app' {
   interface NuxtApp {
     $pdf: PDFEasy
   }

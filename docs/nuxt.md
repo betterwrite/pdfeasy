@@ -5,13 +5,13 @@
 ## Setup
 
 ```bash
-npm i nuxt-pdfeasy
+npm i pdfeasy
 ```
 
 ```js
 // nuxt.config.ts
 modules: [
-  'nuxt-pdfeasy'
+  'pdfeasy/nuxt'
 ]
 ```
 

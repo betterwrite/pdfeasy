@@ -4,13 +4,13 @@ A PDFEasy plugin for Vue 3.x
 
 ## Install
 
-`npm i vue-pdfeasy`
+`npm i pdfeasy`
 
 ## Example
 
 ```ts
 //...
-import { PDFPlugin } from 'vue-pdfeasy';
+import { PDFPlugin } from 'pdfeasy/vue';
 //...
 const app = createApp(App);
 app.use(PDFPlugin);
@@ -23,7 +23,7 @@ app.mount('#app');
 </template>
 
 <script setup lang="ts">
-import { usePDF } from 'vue-pdfeasy'
+import { usePDF } from 'pdfeasy/vue'
 
 const pdf = usePDF()
 

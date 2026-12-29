@@ -20,7 +20,7 @@ Client/Server Side PDF-Generator based in PDFKit
 - **✅ Write in Typescript and Builded with [ESBuild](https://github.com/evanw/esbuild)**
 - **✅ Browser STDLib**
 - **✅ Custom Fonts && Purge Unused Fonts**
-- **✅ [Nuxt](./packages/nuxt) & [Vue](./packages/vue) Support**
+- **✅ [Nuxt](./docs/nuxt.md) & [Vue](./docs/vue.md) Support**
 - **✅ Plugins Ready!**
 
 ## Setup
@@ -50,14 +50,14 @@ pdfeasy.run({
 })
 ```
 
-### [Vue](./packages/vue)
+### [Vue](./docs/vue.md)
 
 ```shell
-npm i vue-pdfeasy
+npm i pdfeasy
 ```
 
 ```ts
-import { PDFPlugin } from 'vue-pdfeasy';
+import { PDFPlugin } from 'pdfeasy/vue';
 
 const app = createApp(App);
 app.use(PDFPlugin);
@@ -66,7 +66,7 @@ app.mount('#app');
 // ...
 
 <script setup>
-import { usePDF } from 'vue-pdfeasy';
+import { usePDF } from 'pdfeasy/vue';
 
 const pdf = usePDF()
 
@@ -75,16 +75,16 @@ pdf.new()
 </script>
 ```
 
-### [Nuxt](./packages/nuxt)
+### [Nuxt](./docs/nuxt.md)
 
 ```bash
-npm i nuxt-pdfeasy
+npm i pdfeasy
 ```
 
 ```js
 // nuxt.config.ts
 modules: [
-  'nuxt-pdfeasy'
+  'pdfeasy/nuxt'
 ]
 ```
 
@@ -245,9 +245,9 @@ pdfeasy.addFonts([
 
 See [source demo](./demo) for more explanations
 
-See [examples](./packages/core/examples/) for .pdf results.
+See [examples](./examples/) for .pdf results.
 
-See [scripts](./packages/core/scripts/generate/) for server-side runner.
+See [scripts](./scripts/generate/) for server-side runner.
 
 ## Bundles
 
@@ -258,3 +258,7 @@ See [scripts](./packages/core/scripts/generate/) for server-side runner.
 `pdfeasy/dist/node.cjs.js`
 
 `pdfeasy/dist/node.esm.js`
+
+`pdfeasy/vue`
+
+`pdfeasy/nuxt`

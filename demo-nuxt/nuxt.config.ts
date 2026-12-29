@@ -1,5 +1,5 @@
 import { defineNuxtConfig } from 'nuxt/config'
-import MyModule from '..'
+import MyModule from 'pdfeasy/nuxt'
 
 export default defineNuxtConfig({
   modules: [

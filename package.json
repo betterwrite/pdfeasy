@@ -1,25 +1,144 @@
 {
-  "name": "root",
-  "root": true,
-  "private": true,
+  "name": "pdfeasy",
+  "version": "1.4.2",
+  "description": "Client/Server Side PDF-Creator based in PDFKit",
+  "author": "Novout <novout@hotmail.com>",
   "license": "MIT",
+  "repository": "https://github.com/betterwrite/pdfeasy",
+  "bugs": {
+    "url": "https://github.com/betterwrite/pdfeasy/issues"
+  },
+  "keywords": [
+    "pdfkit",
+    "pdf",
+    "typescript",
+    "javascript",
+    "printing",
+    "layout",
+    "vue",
+    "nuxt",
+    "nuxt3"
+  ],
+  "browser": {
+    "path": "path-browserify",
+    "crypto": "crypto-browserify",
+    "stream": "stream-browserify"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/client.esm.js",
+      "require": "./dist/client.cjs.js",
+      "node": "./dist/node.esm.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue/index.mjs",
+      "require": "./dist/vue/index.js"
+    },
+    "./nuxt": {
+      "types": "./dist/nuxt/module.d.ts",
+      "import": "./dist/nuxt/module.mjs"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/client.cjs.js",
+  "module": "./dist/client.esm.js",
+  "node": "./dist/node.esm.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "vue": [
+        "./dist/vue/index.d.ts"
+      ],
+      "nuxt": [
+        "./dist/nuxt/module.d.ts"
+      ]
+    }
+  },
   "scripts": {
-    "format": "lerna run format",
-    "play:dev": "lerna run play:dev",
-    "play:deploy": "lerna run play:deploy",
-    "play:preview": "lerna run play:preview",
-    "build": "lerna run build",
-    "build:prod": "lerna run build:prod",
-    "test": "lerna run test",
-    "node:script": "lerna run build:prod && lerna run node:script",
-    "demo": "lerna run build:prod && lerna run demo",
+    "format": "prettier src/**/*.ts scripts/**/*.js --write",
+    "build": "rimraf dist && cross-env NODE_ENV=development node scripts/build.js && tsup",
+    "build:prod": "rimraf dist && cross-env NODE_ENV=production node scripts/build.js && tsup",
+    "test": "pnpm build:prod && vitest run --coverage",
+    "node:script": "pnpm build:prod && node -r esm ./scripts/generate/run-node.js",
+    "demo": "pnpm build:prod && vite --port 3000",
+    "demo:nuxt": "pnpm build:prod && nuxi dev demo-nuxt",
+    "play:dev": "pnpm build:prod && nuxi dev playground",
+    "play:deploy": "pnpm build:prod && nuxi generate playground && gh-pages --dotfiles -d playground/.output/public -t true",
+    "play:preview": "pnpm build:prod && nuxi generate playground && vite preview playground --outDir .output/public --base /pdfeasy/",
     "patch": "generi log patch",
     "minor": "generi log minor",
     "major": "generi log major"
   },
-  "devDependencies": {
-    "generi": "^1.2.1",
-    "lerna": "6.6.2"
+  "files": [
+    "dist/**/*",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=14.0"
   },
-  "packageManager": "pnpm@8.5.0"
+  "dependencies": {
+    "blob-stream": "0.1.3",
+    "file-saver": "2.0.5",
+    "fontkit-next": "1.8.3",
+    "mitt": "3.0.1",
+    "ohmyfetch": "0.4.21",
+    "pdfkit": "0.16.0",
+    "pdfkit-table": "^0.1.99",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@nuxt/devtools": "^2.0.0",
+    "@types/blob-stream": "0.1.30",
+    "@types/file-saver": "2.0.5",
+    "@types/node": "20.1.2",
+    "@types/pdfkit": "0.12.9",
+    "@types/qrcode": "1.5.0",
+    "@unocss/nuxt": "0.55.3",
+    "@vitest/coverage-c8": "0.31.0",
+    "@vueuse/nuxt": "10.4.0",
+    "cross-env": "7.0.3",
+    "esbuild": "0.24.2",
+    "esbuild-plugin-alias": "0.2.1",
+    "esbuild-plugin-fileloc": "0.0.6",
+    "esbuild-plugin-replace": "1.4.0",
+    "esbuild-plugin-resolve": "1.0.3",
+    "esm": "3.2.25",
+    "generi": "^1.2.1",
+    "gh-pages": "5.0.0",
+    "happy-dom": "9.20.3",
+    "monaco-editor": "0.41.0",
+    "node-stdlib-browser": "1.3.1",
+    "nuxt": "^3.7.0",
+    "nuxt-monaco-editor": "1.2.3",
+    "nuxt-seo-kit": "1.3.9",
+    "prettier": "2.8.8",
+    "rimraf": "5.0.0",
+    "tsup": "6.7.0",
+    "typescript": "5.0.4",
+    "vite": "4.3.5",
+    "vitest": "0.31.0",
+    "vue": "^3.3.4"
+  },
+  "peerDependencies": {
+    "nuxt": "^3.5.3",
+    "vue": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "packageManager": "pnpm@8.5.0",
+  "pnpm": {
+    "overrides": {
+      "pdfkit-table>pdfkit": "0.19.1"
+    }
+  }
 }

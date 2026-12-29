@@ -1,10 +1,10 @@
-import { App, Plugin } from 'vue-demi';
+import { App, Plugin } from 'vue';
 import { PDFEasy } from 'pdfeasy'
 
 interface PluginOptions {}
 
 export const PDFPlugin: Plugin = {
-  install: (app: App, options: PluginOptions = {}) => {
+  install: (app: App, _options: PluginOptions = {}) => {
     app.config.globalProperties.$pdf = new PDFEasy();
   },
 };
